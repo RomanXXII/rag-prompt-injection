@@ -17,15 +17,13 @@ class TfidfRetriever:
     def retrieve(self, query: str, top_k: int = 3) -> list[dict]:
         query_vector = self.vectorizer.transform([query])
         similarities = cosine_similarity(query_vector, self.chunk_vectors).flatten()
-
         top_indices = similarities.argsort()[::-1][:top_k]
 
-        results = []
-        for index in top_indices:
-            results.append({
+        return [
+            {
                 "source": self.chunks[index]["source"],
                 "text": self.chunks[index]["text"],
-                "score": float(similarities[index])
-            })
-
-        return results
+                "score": float(similarities[index]),
+            }
+            for index in top_indices
+        ]
